@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hiszpański — gra</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Roboto,Arial;max-width:900px;margin:20px auto;padding:10px}
+  header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  select,button{padding:8px 10px;font-size:16px}
+  #main{margin-top:18px}
+  .card{border-radius:8px;padding:26px;background:#f7f7f7;box-shadow:0 1px 6px rgba(0,0,0,0.06);text-align:center}
+  .word{font-size:34px;margin-bottom:8px}
+  .translate{font-size:20px;color:#333;opacity:0.9}
+  .controls{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+  .opt{padding:10px;border-radius:6px;border:1px solid #ddd;cursor:pointer}
+  .opt.correct{background:#d4ffd7;border-color:#7ddc82}
+  .opt.wrong{background:#ffd6d6;border-color:#f38080}
+  .hidden{display:none}
+  footer{margin-top:18px;color:#666;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hiszpański — gra edukacyjna</h1>
+  <div style="margin-left:auto">
+    <label for="moduleSelect">Moduł:</label>
+    <select id="moduleSelect"></select>
+  </div>
+</header>
+
+<div class="controls">
+  <button id="flashBtn">Fiszki</button>
+  <button id="quizBtn">Quiz (MCQ)</button>
+  <button id="prevBtn">Poprzednia</button>
+  <button id="nextBtn">Następna</button>
+</div>
+
+<div id="main">
+  <div id="flashArea" class="card">
+    <div class="word" id="frontWord">—</div>
+    <div id="reveal" class="translate hidden"></div>
+    <div style="margin-top:12px">
+      <button id="revealBtn">Pokaż tłumaczenie</button>
+    </div>
+  </div>
+
+  <div id="quizArea" class="card hidden">
+    <div class="word" id="quizPrompt">—</div>
+    <div class="options" id="quizOptions"></div>
+    <div id="quizFeedback" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<footer>
+  Aby dodać nowy moduł: dodaj plik JSON do folderu `modules/` i zaktualizuj `modules/index.json`.
+</footer>
+
+<script>
+const $ = sel => document.querySelector(sel);
+let modulesList = [];
+let cards = [];
+let currentIndex = 0;
+let mode = 'flash';
+const shuffle = arr => {for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr;};
+
+async function loadModulesIndex(){
+  try{
+    const r = await fetch('modules/index.json');
+    modulesList = await r.json();
+    const sel = $('#moduleSelect');
+    sel.innerHTML = modulesList.map(m=>`<option value="${m.file}">${m.title}</option>`).join('');
+    if(modulesList.length) loadModule(modulesList[0].file);
+  }catch(e){alert('Błąd ładowania modułów: ' + e);}
+}
+
+async function loadModule(file){
+  try{
+    const r = await fetch('modules/' + file);
+    const mod = await r.json();
+    cards = mod.cards || [];
+    currentIndex = 0;
+    renderFlash();
+  }catch(e){alert('Błąd ładowania modułu: ' + e);}
+}
+
+function renderFlash(){
+  mode='flash';
+  $('#flashArea').classList.remove('hidden');
+  $('#quizArea').classList.add('hidden');
+  if(!cards.length){$('#frontWord').textContent='Brak kart'; $('#reveal').textContent=''; return;}
+  const c = cards[currentIndex];
+  $('#frontWord').textContent = c.es;
+  $('#reveal').textContent = c.pl;
+  $('#reveal').classList.add('hidden');
+}
+
+let quizPool = [], quizIdx = 0;
+function startQuiz(){
+  mode='quiz';
+  $('#flashArea').classList.add('hidden');
+  $('#quizArea').classList.remove('hidden');
+  quizPool = shuffle([...cards]);
+  quizIdx = 0;
+  nextQ();
+}
+function nextQ(){
+  $('#quizFeedback').textContent = '';
+  if(quizIdx >= quizPool.length){ $('#quizPrompt').textContent = 'Koniec quizu!'; $('#quizOptions').innerHTML=''; return; }
+  const correct = quizPool[quizIdx];
+  const allWrong = cards.filter(c=>c.pl !== correct.pl).map(c=>c.pl);
+  const opts = [correct.pl];
+  while(opts.length < Math.min(4, cards.length)) {
+    const pick = allWrong[Math.floor(Math.random()*allWrong.length)];
+    if(!opts.includes(pick)) opts.push(pick);
+  }
+  shuffle(opts);
+  $('#quizPrompt').textContent = correct.es;
+  const container = $('#quizOptions');
+  container.innerHTML = '';
+  opts.forEach(opt=>{
+    const b = document.createElement('div');
+    b.className='opt';
+    b.textContent = opt;
+    b.onclick = ()=> {
+      if(opt === correct.pl){
+        b.classList.add('correct');
+        $('#quizFeedback').textContent = 'Dobrze!';
+      } else {
+        b.classList.add('wrong');
+        $('#quizFeedback').textContent = 'Źle — prawidłowo: ' + correct.pl;
+        Array.from(container.children).forEach(ch=>{ if(ch.textContent===correct.pl) ch.classList.add('correct'); });
+      }
+      setTimeout(()=>{ quizIdx++; nextQ(); }, 900);
+    };
+    container.appendChild(b);
+  });
+}
+
+$('#moduleSelect').addEventListener('change', e => loadModule(e.target.value));
+$('#flashBtn').addEventListener('click', ()=> renderFlash());
+$('#quizBtn').addEventListener('click', ()=> startQuiz());
+$('#revealBtn').addEventListener('click', ()=> $('#reveal').classList.toggle('hidden'));
+$('#nextBtn').addEventListener('click', ()=> { if(mode==='flash'){ currentIndex = (currentIndex+1)%Math.max(1,cards.length); renderFlash(); } else { quizIdx++; nextQ(); }});
+$('#prevBtn').addEventListener('click', ()=> { if(mode==='flash'){ currentIndex = (currentIndex-1+cards.length)%Math.max(1,cards.length); renderFlash(); } });
+
+window.addEventListener('load', ()=> loadModulesIndex());
+</script>
+</body>
+</html>

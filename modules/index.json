@@ -1,0 +1,17 @@
+[
+  {
+    "id": "colors",
+    "title": "Kolory",
+    "file": "colors.json"
+  },
+  {
+    "id": "numbers",
+    "title": "Liczby 1-10",
+    "file": "numbers.json"
+  },
+  {
+    "id": "seasons",
+    "title": "Pory roku",
+    "file": "seasons.json"
+  }
+]
