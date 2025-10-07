@@ -1,0 +1,20 @@
+{
+  "cards": [
+    {
+      "es": "primavera",
+      "pl": "wiosna"
+    },
+    {
+      "es": "verano",
+      "pl": "lato"
+    },
+    {
+      "es": "otoño",
+      "pl": "jesień"
+    },
+    {
+      "es": "invierno",
+      "pl": "zima"
+    }
+  ]
+}

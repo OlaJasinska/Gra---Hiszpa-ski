@@ -1,0 +1,36 @@
+{
+  "cards": [
+    {
+      "es": "rojo",
+      "pl": "czerwony"
+    },
+    {
+      "es": "azul",
+      "pl": "niebieski"
+    },
+    {
+      "es": "verde",
+      "pl": "zielony"
+    },
+    {
+      "es": "amarillo",
+      "pl": "żółty"
+    },
+    {
+      "es": "negro",
+      "pl": "czarny"
+    },
+    {
+      "es": "blanco",
+      "pl": "biały"
+    },
+    {
+      "es": "marrón",
+      "pl": "brązowy"
+    },
+    {
+      "es": "rosa",
+      "pl": "różowy"
+    }
+  ]
+}

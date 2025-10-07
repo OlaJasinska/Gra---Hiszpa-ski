@@ -1,0 +1,44 @@
+{
+  "cards": [
+    {
+      "es": "uno",
+      "pl": "jeden"
+    },
+    {
+      "es": "dos",
+      "pl": "dwa"
+    },
+    {
+      "es": "tres",
+      "pl": "trzy"
+    },
+    {
+      "es": "cuatro",
+      "pl": "cztery"
+    },
+    {
+      "es": "cinco",
+      "pl": "pięć"
+    },
+    {
+      "es": "seis",
+      "pl": "sześć"
+    },
+    {
+      "es": "siete",
+      "pl": "siedem"
+    },
+    {
+      "es": "ocho",
+      "pl": "osiem"
+    },
+    {
+      "es": "nueve",
+      "pl": "dziewięć"
+    },
+    {
+      "es": "diez",
+      "pl": "dziesięć"
+    }
+  ]
+}
